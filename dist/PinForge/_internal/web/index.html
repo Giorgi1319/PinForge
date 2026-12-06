@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PinForge</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4" stroke="currentColor" stroke-width="2"/></svg>
+    <span>PinForge</span>
+    <span class="chipbadge" id="chipBadge"></span>
+  </div>
+  <div class="projname"><label for="projName">Project</label><input id="projName" spellcheck="false"></div>
+  <div class="actions">
+    <button id="btnHome" title="Start screen: choose toolchain, chip and project">Home</button>
+    <button id="btnNew" title="New configuration">New</button>
+    <button id="btnOpenProject" title="Open an existing ESP-IDF or PlatformIO project folder">Open Project</button>
+    <button id="btnOpen" title="Open .esp32cfg file (Ctrl+O)">Open Config</button>
+    <button id="btnSave" title="Save .esp32cfg (Ctrl+S)">Save</button>
+    <button id="btnUndo" title="Undo (Ctrl+Z)">↶</button>
+    <button id="btnRedo" title="Redo (Ctrl+Y)">↷</button>
+    <button id="btnGenerate" class="primary" title="Generate ESP-IDF project">Generate Code</button>
+    <input type="file" id="fileOpen" accept=".esp32cfg,.json" hidden>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab active" data-tab="pinout">Pinout &amp; Configuration</button>
+  <button class="tab" data-tab="clock">Clock &amp; System</button>
+  <button class="tab" data-tab="project">Project Manager</button>
+  <button class="tab" data-tab="code">Code Preview</button>
+  <button class="tab" data-tab="report">Report</button>
+  <span class="servermode" id="serverMode"></span>
+</nav>
+
+<main>
+  <!-- PINOUT -->
+  <section class="view active" id="view-pinout">
+    <aside class="tree" id="tree"></aside>
+    <section class="config" id="config"></section>
+    <section class="chipview">
+      <div class="chiptools">
+        <input id="pinSearch" placeholder="Search pin / signal / label" spellcheck="false">
+        <button id="zoomIn" title="Zoom in">+</button>
+        <button id="zoomOut" title="Zoom out">−</button>
+        <button id="zoomFit" title="Fit">Fit</button>
+        <div class="legend">
+          <span><i class="sw free"></i>Free</span>
+          <span><i class="sw ok"></i>Assigned</span>
+          <span><i class="sw warn"></i>Warning</span>
+          <span><i class="sw err"></i>Error</span>
+          <span><i class="sw res"></i>Reserved</span>
+          <span><i class="sw pwr"></i>Power / fixed</span>
+        </div>
+      </div>
+      <div class="svgwrap" id="svgwrap"><svg id="chip" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    </section>
+  </section>
+
+  <!-- CLOCK -->
+  <section class="view" id="view-clock"><div class="clockwrap" id="clockwrap"></div></section>
+
+  <!-- PROJECT -->
+  <section class="view" id="view-project"><div class="pm" id="pm"></div></section>
+
+  <!-- CODE -->
+  <section class="view" id="view-code">
+    <aside class="filelist" id="filelist"></aside>
+    <section class="codepane">
+      <div class="codebar"><span id="codeName"></span><span class="grow"></span><button id="btnCopy">Copy</button><button id="btnZip">Download .zip</button></div>
+      <pre id="codeView"></pre>
+    </section>
+  </section>
+
+  <!-- REPORT -->
+  <section class="view" id="view-report"><div class="report" id="report"></div></section>
+</main>
+
+<footer class="issues" id="issues">
+  <button class="issuehead" id="issueHead"></button>
+  <div class="issuelist" id="issueList"></div>
+</footer>
+
+<div class="welcome" id="welcome" hidden><div class="wbox" id="wbox"></div></div>
+<div class="menu" id="pinMenu" hidden></div>
+<div class="modal" id="modal" hidden><div class="modalbox" id="modalBox"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script src="chip_common.js"></script>
+<script src="chip_esp32s3.js"></script>
+<script src="chip_esp32.js" onerror="0"></script>
+<script src="chip_esp32s2.js" onerror="0"></script>
+<script src="chip_esp32c3.js" onerror="0"></script>
+<script src="chip_esp32c6.js" onerror="0"></script>
+<script src="parts.js"></script>
+<script src="part_pins.js" onerror="window.PART_PINS_MISSING=true"></script>
+<script src="model.js"></script>
+<script src="codegen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Chip self-test</title></head>
+<body style="font:13px monospace;white-space:pre-wrap">
+<pre id="out">running…</pre>
+<!-- Usage: /selftest.html?chip=esp32c3&out=C:\path\to\folder[&part=c3-devkitm1][&toolchain=pio]
+     Enables every peripheral of the chip on free pins, checks MODEL.issues, generates the project
+     and writes it to <out> via /api/generate. Results are printed as JSON. -->
+<script src="chip_common.js"></script>
+<script src="chip_esp32s3.js"></script>
+<script src="chip_esp32.js" onerror="0"></script>
+<script src="chip_esp32s2.js" onerror="0"></script>
+<script src="chip_esp32c3.js" onerror="0"></script>
+<script src="chip_esp32c6.js" onerror="0"></script>
+<script src="parts.js"></script>
+<script src="part_pins.js" onerror="0"></script>
+<script src="model.js"></script>
+<script src="codegen.js"></script>
+<script>
+(async () => {
+  const out = document.getElementById('out');
+  const R = { errors: [] };
+  window.addEventListener('error', e => R.errors.push(String(e.message)));
+  try {
+    const q = new URLSearchParams(location.search);
+    const chip = q.get('chip') || 'esp32s3';
+    if (!CHIPS[chip]) throw new Error('chip not loaded: ' + chip + ' (loaded: ' + Object.keys(CHIPS) + ')');
+    setChip(chip);
+    const S = MODEL.defaultState(chip);
+    if (q.get('part')) { const p = PARTS.byId[q.get('part')]; if (!p) throw new Error('unknown part'); S.part = p.id; Object.assign(S.sys, p.sys); if (p.pioBoard) S.project.pioBoard = p.pioBoard; }
+    S.project.name = 'selftest_' + chip;
+    S.project.toolchain = q.get('toolchain') === 'pio' ? 'pio' : 'idf';
+    const res = () => MODEL.reserved(S.sys, S.part);
+    const free = g => g !== undefined && CHIP.pinByGpio[g] && !S.pins[g] && !res()[g];
+    const pick = (inputOnlyOk) => (CHIP.preferred || CHIP.gpios).find(g => free(g) && (inputOnlyOk || !CHIP.isInputOnly(g)));
+    const put = (sig, g) => { if (g !== undefined) S.pins[g] = { sig, label: '', params: {} }; };
+    const isIn = s => /_(RX|CTS|MISO|DIN)$|RMT_RX/.test(s);
+    const only = q.get('only') ? q.get('only').split(',') : null;   // e.g. &only=I2S0,TWAI,GPIO
+    for (const id of CHIP.periphOrder) {
+      const P = CHIP.periphs[id]; if (!P || (only && !only.includes(id))) continue;
+      if (P.kind === 'gptimer') { S.periph.GPTIMER = { t0_en: true }; continue; }
+      if (P.kind === 'gpio') { put('GPIO_Output', pick()); put('GPIO_Input', pick(true)); put('GPIO_EXTI', pick(true)); continue; }
+      if (P.fixed) { Object.entries(P.fixed).filter(([, g]) => free(g)).slice(0, 2).forEach(([s, g]) => put(s, g)); continue; }
+      if (P.kind === 'ledc') { put('LEDC_CH0', pick()); put('LEDC_CH1', pick()); continue; }
+      if (P.kind === 'rmt') { put(P.signals.find(s => /TX/.test(s)), pick()); put(P.signals.find(s => /RX/.test(s)), pick(true)); continue; }
+      if (id === 'UART0' && S.sys.console === 'uart0') continue;
+      const want = { uart: ['TX', 'RX'], i2c: ['SDA', 'SCL'], spi: ['SCLK', 'MOSI', 'MISO', 'CS0'], twai: ['TX', 'RX'], i2s: ['BCLK', 'WS', 'DOUT', 'DIN'] }[P.kind] || [];
+      want.forEach(k => {
+        const sig = P.signals.find(s => s.endsWith('_' + k)); if (!sig) return;
+        const d = P.defaults && P.defaults[k];
+        put(sig, free(d) && (isIn(sig) || !CHIP.isInputOnly(d)) ? d : pick(isIn(sig)));
+      });
+    }
+    R.chip = chip; R.part = S.part; R.sys = S.sys;
+    R.pins = Object.fromEntries(Object.entries(S.pins).map(([g, p]) => [g, p.sig]));
+    R.issues = MODEL.issues(S).map(i => `${i.level}: ${i.msg}`);
+    const gen = CODEGEN.generate(S);
+    R.files = Object.keys(gen.files);
+    R.sdkconfig = gen.files['sdkconfig.defaults'];
+    const outDir = q.get('out');
+    if (outDir) {
+      const r = await fetch('/api/generate', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ outDir, files: gen.files, resetSdkconfig: true, toolchain: S.project.toolchain, pioEnv: S.project.pioEnv }) });
+      R.generate = await r.json();
+    }
+  } catch (e) { R.errors.push(String(e && e.stack || e)); }
+  out.textContent = JSON.stringify(R, null, 2);
+  document.title = 'done';
+})();
+</script>
+</body></html>

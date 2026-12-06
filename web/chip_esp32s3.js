@@ -1,0 +1,88 @@
+// ESP32-S3 (QFN56) chip description.
+// Source: ESP32-S3 Series Datasheet v2.2, Tables 2-1 (Pin Overview), 2-4 (IO MUX),
+// 2-8 (Analog Functions), 3-1 (Strapping Pins); ESP-IDF v6.1 soc_caps.h.
+// Modules/boards for this chip are in parts.js / part_pins.js.
+'use strict';
+
+defineChip({
+  name: 'ESP32-S3',
+  target: 'esp32s3',
+  pkg: 'QFN56 (7x7 mm)',
+  core: 'Xtensa LX7 dual-core · Wi-Fi · BLE 5',
+  pins: [
+    [1, 'LNA_IN', null, 'rf'], [2, 'VDD3P3', null, 'pwr'], [3, 'VDD3P3', null, 'pwr'], [4, 'CHIP_PU', null, 'ctl'],
+    [5, 'GPIO0', 0], [6, 'GPIO1', 1], [7, 'GPIO2', 2], [8, 'GPIO3', 3], [9, 'GPIO4', 4], [10, 'GPIO5', 5],
+    [11, 'GPIO6', 6], [12, 'GPIO7', 7], [13, 'GPIO8', 8], [14, 'GPIO9', 9], [15, 'GPIO10', 10], [16, 'GPIO11', 11],
+    [17, 'GPIO12', 12], [18, 'GPIO13', 13], [19, 'GPIO14', 14], [20, 'VDD3P3_RTC', null, 'pwr'],
+    [21, 'XTAL_32K_P', 15], [22, 'XTAL_32K_N', 16], [23, 'GPIO17', 17], [24, 'GPIO18', 18], [25, 'GPIO19', 19],
+    [26, 'GPIO20', 20], [27, 'GPIO21', 21], [28, 'SPICS1', 26], [29, 'VDD_SPI', null, 'pwr'], [30, 'SPIHD', 27],
+    [31, 'SPIWP', 28], [32, 'SPICS0', 29], [33, 'SPICLK', 30], [34, 'SPIQ', 31], [35, 'SPID', 32],
+    [36, 'SPICLK_N', 48], [37, 'SPICLK_P', 47], [38, 'GPIO33', 33], [39, 'GPIO34', 34], [40, 'GPIO35', 35],
+    [41, 'GPIO36', 36], [42, 'GPIO37', 37], [43, 'GPIO38', 38], [44, 'MTCK', 39], [45, 'MTDO', 40],
+    [46, 'VDD3P3_CPU', null, 'pwr'], [47, 'MTDI', 41], [48, 'MTMS', 42], [49, 'U0TXD', 43], [50, 'U0RXD', 44],
+    [51, 'GPIO45', 45], [52, 'GPIO46', 46], [53, 'XTAL_N', null, 'xtal'], [54, 'XTAL_P', null, 'xtal'],
+    [55, 'VDDA', null, 'pwr'], [56, 'VDDA', null, 'pwr'],
+  ],
+  strapping: {
+    0: 'Strapping: boot mode (weak pull-up, 1 = SPI boot, 0 = download)',
+    3: 'Strapping: JTAG signal source (floating by default)',
+    45: 'Strapping: VDD_SPI voltage (weak pull-down, 0 = 3.3 V)',
+    46: 'Strapping: boot mode / ROM log printing (weak pull-down)',
+  },
+  iomux: {
+    9: 'FSPIHD', 10: 'FSPICS0', 11: 'FSPID', 12: 'FSPICLK', 13: 'FSPIQ', 14: 'FSPIWP',
+    15: 'U0RTS', 16: 'U0CTS', 17: 'U1TXD', 18: 'U1RXD', 19: 'U1RTS', 20: 'U1CTS',
+    33: 'FSPIHD / SPIIO4', 34: 'FSPICS0 / SPIIO5', 35: 'FSPID / SPIIO6', 36: 'FSPICLK / SPIIO7', 37: 'FSPIQ / SPIDQS', 38: 'FSPIWP',
+    39: 'MTCK', 40: 'MTDO', 41: 'MTDI', 42: 'MTMS', 43: 'U0TXD', 44: 'U0RXD',
+  },
+  spi2IomuxPins: { SCLK: 12, MOSI: 11, MISO: 13, CS0: 10 },
+  driveDefault: { 17: '10 mA', 18: '10 mA', 19: '40 mA', 20: '40 mA' },
+  adc: {
+    1: Object.fromEntries(range(10).map(i => [i, i + 1])),
+    2: Object.fromEntries(range(10).map(i => [i, i + 11])),
+  },
+  touch: Object.fromEntries(range(14).map(i => [i + 1, i + 1])),
+  rtc: Object.fromEntries(range(22).map(i => [i, i])),
+  pinNotes: {},
+  sysPins: {
+    flash: [27, 28, 29, 30, 31, 32], psramCs: 26, octal: [33, 34, 35, 36, 37], usb: [19, 20],
+    jtag: { MTCK: 39, MTDO: 40, MTDI: 41, MTMS: 42 }, uart0: [43, 44], xtal32k: [15, 16],
+  },
+  sysOptions: {
+    cpu: [['80', '80 MHz'], ['160', '160 MHz'], ['240', '240 MHz']],
+    flashMode: [['qio', 'QIO'], ['qout', 'QOUT'], ['dio', 'DIO'], ['dout', 'DOUT'], ['opi', 'Octal (OPI) — reserves GPIO33–37']],
+    flashFreq: [['40m', '40 MHz'], ['80m', '80 MHz'], ['120m', '120 MHz']],
+    flashSize: [['2MB', '2 MB'], ['4MB', '4 MB'], ['8MB', '8 MB'], ['16MB', '16 MB'], ['32MB', '32 MB']],
+    psram: [['none', 'None'], ['quad', 'Quad (N8R2, R2 parts)'], ['octal', 'Octal (R8 parts) — reserves GPIO33–37']],
+    psramFreq: [['40m', '40 MHz'], ['80m', '80 MHz']],
+    usb: [['serial_jtag', 'USB Serial/JTAG (default)'], ['otg', 'USB OTG (TinyUSB)'], ['gpio', 'Free as GPIO']],
+    console: [['usb_serial_jtag', 'USB Serial/JTAG'], ['uart0', 'UART0 (GPIO43/44)'], ['none', 'None']],
+    jtag: [['usb', 'Over USB (no pins)'], ['pads', 'Pins GPIO39–42 (needs eFuse/strap)']],
+    rtcClk: [['int_rc', 'Internal 136 kHz RC'], ['ext_crys', 'External 32.768 kHz crystal (GPIO15/16)'], ['int_8md256', 'Internal 17.5 MHz / 256']],
+  },
+  sysDefaults: {
+    cpu: '240', flashMode: 'qio', flashSize: '8MB', flashFreq: '80m', psram: 'none', psramFreq: '80m',
+    console: 'usb_serial_jtag', usb: 'serial_jtag', jtag: 'usb', rtcClk: 'int_rc', tick: '1000', logLevel: 'info',
+  },
+  features: {
+    adcCali: 'curve', ledcClkHz: 80000000, xtalMHz: 40, cores: 2, cpuName: 'Xtensa LX7', pllMHz: 480,
+    rtcFreq: { int_rc: '136 kHz', ext_crys: '32.768 kHz', int_8md256: '68 kHz' },
+  },
+  periphs: {
+    UART0: PF.uart(0, { TX: 43, RX: 44 }), UART1: PF.uart(1, { TX: 17, RX: 18 }), UART2: PF.uart(2, { TX: 4, RX: 5 }),
+    I2C0: PF.i2c(0, { SDA: 8, SCL: 9 }), I2C1: PF.i2c(1, { SDA: 1, SCL: 2 }),
+    SPI2: PF.spi(2, 'SPI2 (FSPI)', { SCLK: 12, MOSI: 11, MISO: 13, CS0: 10 }),
+    SPI3: PF.spi(3, 'SPI3 (SPI3)', { SCLK: 36, MOSI: 35, MISO: 37, CS0: 38 }),
+    TWAI: PF.twai({ TX: 4, RX: 5 }),
+    I2S0: PF.i2s(0, { BCLK: 4, WS: 5, DOUT: 6, DIN: 7 }), I2S1: PF.i2s(1, { BCLK: 15, WS: 16, DOUT: 17, DIN: 18 }),
+    LEDC: PF.ledc(8, 4, 14),
+    ADC1: PF.adc(1, Object.fromEntries(range(10).map(i => [i, i + 1]))),
+    ADC2: PF.adc(2, Object.fromEntries(range(10).map(i => [i, i + 11]))),
+    RMT: PF.rmt(4, 4, 48, 384),
+    GPTIMER: PF.gptimer(4),
+    GPIO: PF.gpio(),
+  },
+  periphOrder: ['SYS', 'GPIO', 'ADC1', 'ADC2', 'LEDC', 'GPTIMER', 'RMT', 'UART0', 'UART1', 'UART2', 'I2C0', 'I2C1', 'SPI2', 'SPI3', 'TWAI', 'I2S0', 'I2S1'],
+  preferred: [4, 5, 6, 7, 15, 16, 17, 18, 8, 9, 10, 11, 12, 13, 14, 1, 2, 21, 38, 39, 40, 41, 42, 47, 48, 33, 34, 35, 36, 37, 43, 44, 19, 20, 0, 3, 45, 46, 26],
+  pio: { board: 'esp32-s3-devkitc-1', env: 'esp32-s3' },
+});
